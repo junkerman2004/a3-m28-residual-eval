@@ -3,827 +3,457 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ckpt-30000 失败集 31 局可视化 · M1 (m28 r=0.05 + 停滞 fade) vs R0</title>
+  <title>A3 残差评测对照 · M1 vs R0 (31 局)</title>
   <style>
     :root {
-      --bg: #0b1116;
-      --surface: #121b22;
-      --surface2: #17232d;
-      --border: #243442;
-      --text: #e6eff6;
-      --muted: #8ea3b4;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --strict: #10b981;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --purple: #a78bfa;
-      --cyan: #22d3ee;
+      --bg: #ffffff;
+      --subtle: #f7f8fa;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-bd: #bbf7d0;
+      --mid: #1d4ed8;
+      --mid-bg: #eff6ff;
+      --mid-bd: #bfdbfe;
+      --no: #6b7280;
+      --no-bg: #f3f4f6;
+      --no-bd: #e5e7eb;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top right, #132533 0%, var(--bg) 52%);
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.6;
     }
-    .wrap { max-width: 1540px; margin: 0 auto; padding: 24px 18px 72px; }
-    a { color: #7dd3fc; text-decoration: none; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 18px 64px; }
+    a { color: #2563eb; text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted);
+    header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 18px; }
+    .head-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    .links { font-size: 13px; color: var(--muted); }
+    .desc { margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
+    .stats {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      font-size: 13px; color: var(--text);
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px;
     }
-    .hero {
-      background: linear-gradient(135deg, #132836, #101c26);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 24px;
-      margin-bottom: 16px;
-    }
-    .tag {
-      display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 999px;
-      background: rgba(16,185,129,.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,.38);
-      margin-bottom: 8px;
-    }
-    h1 { margin: 0 0 6px; font-size: clamp(20px, 2.4vw, 30px); }
-    .sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .stats b { font-weight: 600; }
 
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px; margin-top: 16px;
+    .filter-bar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between;
     }
-    .kpi {
-      background: #0d151c; border: 1px solid #1f303e; border-radius: 12px; padding: 12px 14px;
+    .fgroup { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .flabel { font-size: 12px; color: var(--muted); margin-right: 2px; }
+    button.fbtn {
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      border-radius: 4px; padding: 3px 9px; font-size: 12px; cursor: pointer;
     }
-    .kpi .label { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 22px; font-weight: 700; margin: 2px 0; }
-    .kpi .hint { font-size: 11.5px; color: var(--muted); }
-
-    .z-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 10px; margin-bottom: 16px;
-    }
-    .z-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 13px; cursor: pointer; transition: all .14s ease;
-    }
-    .z-card:hover { border-color: var(--accent); }
-    .z-card.active { background: rgba(56,189,248,.14); border-color: var(--accent); }
-    .z-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 6px; }
-    .z-bar { height: 7px; background: #0c141a; border-radius: 4px; overflow: hidden; margin-bottom: 6px; display: flex; }
-    .z-sub { font-size: 11.5px; color: var(--muted); }
-
-    .toolbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 17, 22, 0.94); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 14px; margin-bottom: 14px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .tb-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .filters, .global-ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    button.pill {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer;
-      transition: all .14s ease;
-    }
-    button.pill:hover { border-color: var(--accent); color: #e0f2fe; }
-    button.pill.active {
-      background: rgba(56,189,248,.22); border-color: var(--accent); color: #e0f2fe; font-weight: 600;
-    }
-
-    .jump-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;
-    }
-    .jump-chip {
-      font-size: 11.5px; padding: 4px 9px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .jump-chip:hover { border-color: var(--accent); text-decoration: none; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    button.fbtn:hover { background: var(--subtle); }
+    button.fbtn.active { background: #1f2937; color: #fff; border-color: #1f2937; }
+    .count { font-size: 12px; color: var(--muted); }
 
     .cards { display: flex; flex-direction: column; gap: 20px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px 18px; scroll-margin-top: 116px;
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+      background: #fff; scroll-margin-top: 64px;
     }
-    .card.cat-strict { border-color: rgba(16,185,129,.55); }
-    .card.cat-held   { border-color: rgba(34,197,94,.45); }
-    .card.cat-phys   { border-color: rgba(56,189,248,.42); }
-    .card.cat-retry  { border-color: rgba(245,158,11,.35); }
-
     .card-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
-      gap: 10px; margin-bottom: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
     }
-    .card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-    .tid { font-size: 17px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .badge {
-      font-size: 11.5px; padding: 2px 9px; border-radius: 999px; font-weight: 600;
-      border: 1px solid transparent;
+    .title-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 600; }
+    .meta { font-size: 12.5px; color: var(--muted); }
+    .tag {
+      font-size: 11.5px; padding: 1px 8px; border-radius: 4px; border: 1px solid; font-weight: 500;
     }
-    .b-strict { background: rgba(16,185,129,.22); color: #6ee7b7; border-color: rgba(16,185,129,.5); }
-    .b-ok     { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.38); }
-    .b-info   { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.38); }
-    .b-warn   { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.38); }
-    .b-muted  { background: rgba(148,163,184,.14); color: #cbd5e1; border-color: rgba(148,163,184,.3); }
-    .b-cyan   { background: rgba(34,211,238,.14); color: #67e8f9; border-color: rgba(34,211,238,.36); }
+    .t-ok  { color: var(--ok);  background: var(--ok-bg);  border-color: var(--ok-bd); }
+    .t-mid { color: var(--mid); background: var(--mid-bg); border-color: var(--mid-bd); }
+    .t-no  { color: var(--no);  background: var(--no-bg);  border-color: var(--no-bd); }
 
-    .note {
-      background: #0d151c; border-left: 3px solid var(--border);
-      border-radius: 0 8px 8px 0; padding: 7px 12px; font-size: 12.5px; color: #cbd5e1;
-      margin-bottom: 10px;
+    .ctrls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-bottom: 10px; font-size: 12px; color: var(--muted);
     }
-    .cat-strict .note, .cat-held .note { border-left-color: var(--ok); }
-    .cat-phys .note { border-left-color: var(--accent); }
-    .cat-retry .note { border-left-color: var(--warn); }
+    .cbtn {
+      background: var(--subtle); color: var(--text); border: 1px solid var(--border);
+      border-radius: 4px; padding: 3px 9px; font-size: 12px; cursor: pointer;
+    }
+    .cbtn:hover { background: #eef0f3; }
+    .cbtn.play { background: #1f2937; color: #fff; border-color: #1f2937; }
+    .cbtn.play:hover { background: #374151; }
+    .time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: auto; }
 
-    .sync-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; background: #0e171f; border: 1px solid #1e2d39; border-radius: 10px;
-      padding: 7px 12px; margin-bottom: 10px;
+    .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 860px) { .vgrid { grid-template-columns: 1fr; } }
+    .vcol { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--subtle); }
+    .vcap {
+      display: flex; justify-content: space-between; padding: 5px 9px;
+      font-size: 12px; border-bottom: 1px solid var(--border); background: var(--subtle);
     }
-    .sync-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .btn {
-      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--accent); background: #1d2e3b; }
-    .btn:disabled { opacity: .4; cursor: not-allowed; }
-    .btn.primary { background: rgba(56,189,248,.2); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
-    .btn.fadebtn { background: rgba(34,211,238,.15); border-color: rgba(34,211,238,.45); color: #a5f3fc; }
-    .live-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 9px;
-    }
-    .live-readout span b { color: #fff; }
+    .vcol video { width: 100%; display: block; background: #000; aspect-ratio: 1152 / 256; }
 
-    .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
-    @media (max-width: 980px) { .video-grid { grid-template-columns: 1fr; } }
-    .vbox { background: #0a1015; border: 1px solid #1f2e3a; border-radius: 12px; overflow: hidden; }
-    .vhead {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 11px; background: #111b23; border-bottom: 1px solid #1f2e3a; font-size: 12px;
+    details.curve {
+      margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px;
     }
-    .vbox video { width: 100%; display: block; background: #000; aspect-ratio: 1152 / 256; }
-    .cam-labels {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center;
-      font-size: 10.5px; color: var(--muted); padding: 3px 0; background: #0d151b;
-      border-top: 1px solid #18232d;
+    details.curve summary {
+      cursor: pointer; font-size: 12px; color: var(--muted); user-select: none;
     }
-
-    .chart-box {
-      background: #0b1218; border: 1px solid #1f2e3a; border-radius: 12px; padding: 9px 12px 7px;
-      margin-bottom: 10px;
+    details.curve summary:hover { color: var(--text); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted);
+      margin: 8px 0 4px;
     }
-    .chart-legend {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      font-size: 11px; color: var(--muted); margin-bottom: 5px;
+    canvas.telemetry {
+      width: 100%; height: 130px; display: block; cursor: crosshair;
+      border: 1px solid var(--border); border-radius: 4px; background: #fcfcfd;
     }
-    .leg-items { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .leg { display: inline-flex; align-items: center; gap: 4px; }
-    .sw { width: 11px; height: 3px; border-radius: 2px; display: inline-block; }
-    canvas.telemetry { width: 100%; height: 184px; display: block; cursor: crosshair; }
-
-    .metrics-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 7px; font-size: 11.5px;
-    }
-    .mcell { background: #0d151c; border: 1px solid #1c2a35; border-radius: 8px; padding: 6px 8px; }
-    .mcell .k { color: var(--muted); font-size: 10.5px; }
-    .mcell .v { font-weight: 700; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     .hidden { display: none !important; }
-    .empty-msg {
-      text-align: center; padding: 40px 20px; color: var(--muted);
-      background: var(--surface); border: 1px dashed var(--border); border-radius: 14px;
-    }
+    .empty { text-align: center; padding: 36px; color: var(--muted); border: 1px dashed var(--border); border-radius: 6px; }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar">
-    <div>
-      <a href="https://github.com/junkerman2004/a3-m28-residual-eval" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-      &nbsp;·&nbsp;
-      <a href="https://github.com/junkerman2004/a3-m28-residual-eval/blob/main/ANALYSIS.md" target="_blank" rel="noopener">查看性能瓶颈诊断报告 (ANALYSIS.md) ↗</a>
-    </div>
-    <div>支持按结果与台阶高度组合筛选 · 点击曲线任意位置同步定位双视频</div>
-  </div>
-
-  <section class="hero">
-    <span class="tag">Arm A ckpt-30000 全量可到达失败集（31 局）· M1（m28 原速 r=0.05 + 停滞 fade 退场）</span>
-    <h1>ckpt-30000 失败样本 31 局可视化：M1 残差退场 vs R0 基线</h1>
-    <p class="sub">
-      评测集合：<code>checkpoint-30000</code> 在标准 <code>st=0.8s</code> 评测中<b>全部 31 条可到达（<code>min_d ≤ 25 cm</code>）失败样本</b>（R0 基线 <code>0/31 held</code>）。
-      M1 方案保持 <code>pin=T</code> + <code>m28</code> 原速闭爪（<code>grip_rate=0.05</code>），并在检测到夹爪停滞于罐身（<code>7.0~12.5 mm, |Δstroke|≤0.15 mm/tick</code> 连续 6 帧）或罐子抬升 <code>≥ 4 cm</code> 后触发 <code>fade(0.9)</code> 平滑退场。
-      青色虚线标注精准退场时刻 <code>fade@fXXX</code>。
-    </p>
-    <div class="kpi-grid" id="kpiGrid"></div>
-  </section>
-
-  <div class="z-grid" id="zGrid"></div>
-
-  <div class="toolbar">
-    <div class="tb-row">
-      <div class="filters" id="catFilters"></div>
-      <div class="global-ctrls">
-        <span style="font-size:11.5px;color:var(--muted);">倍速：</span>
-        <button class="pill" data-speed="0.25">0.25×</button>
-        <button class="pill" data-speed="0.5">0.5×</button>
-        <button class="pill active" data-speed="1">1×</button>
-        <button class="pill" data-speed="1.5">1.5×</button>
-        <button class="pill" id="pauseAllBtn">⏸ 全部暂停</button>
+  <header>
+    <div class="head-top">
+      <h1>A3 台阶拾罐 · M1 残差对照（ckpt-30000 失败集 31 局）</h1>
+      <div class="links">
+        <a href="https://github.com/junkerman2004/a3-m28-residual-eval" target="_blank" rel="noopener">GitHub</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/junkerman2004/a3-m28-residual-eval/blob/main/ANALYSIS.md" target="_blank" rel="noopener">问题诊断文档</a>
       </div>
     </div>
-    <div class="tb-row">
-      <div class="filters" id="zFilters"></div>
-      <div style="font-size:12px;color:var(--muted);" id="visibleCount">显示 31 / 31 局</div>
+    <p class="desc">
+      左：M1（<code>ckpt-30000</code> + <code>m28</code> 原速 <code>r=0.05</code> + 停滞 <code>fade</code> 退场）；
+      右：R0 基线（原 <code>ckpt-30000</code>，无残差）。三视角顺序：右腕 / 头视 / 胸视。
+    </p>
+    <div class="stats" id="statsBar"></div>
+  </header>
+
+  <div class="filter-bar">
+    <div class="fgroup" id="catFilters"></div>
+    <div class="fgroup" id="zFilters"></div>
+    <div class="fgroup">
+      <button class="fbtn" id="pauseAllBtn">全部暂停</button>
+      <span class="count" id="visibleCount"></span>
     </div>
   </div>
 
-  <div class="jump-bar" id="jumpBar"></div>
   <div class="cards" id="cards"></div>
-  <div class="empty-msg hidden" id="emptyMsg">当前筛选组合下没有匹配的局，请切换上方结果或高度筛选条件。</div>
+  <div class="empty hidden" id="emptyMsg">当前筛选下没有匹配的局。</div>
 </div>
 
 <script>
-const ARMA_VIDEO_PREFIX = "videos_m1/";
-let R0_VIDEO_PREFIX = "videos_r0/";
-
-const CAT_META = {
-  strict: { label: "STRICT★ 零碰撞救回", short: "STRICT★", color: "#10b981", badgeClass: "b-strict" },
-  held:   { label: "HELD✅ 持罐站稳救回", short: "HELD✅",  color: "#22c55e", badgeClass: "b-ok" },
-  phys:   { label: "PHYS🟡 物理稳提救回", short: "PHYS🟡",  color: "#38bdf8", badgeClass: "b-info" },
-  retry:  { label: "空夹重试",           short: "重试",     color: "#f59e0b", badgeClass: "b-warn" },
-  miss:   { label: "未闭爪 / 停滞",      short: "未闭爪",   color: "#94a3b8", badgeClass: "b-muted" },
-};
-const Z_LEVELS = [0.00, 0.15, 0.30, 0.45, 0.60];
-const Z_NAMES = {
-  "0.00": "平地 (0.00m)",
-  "0.15": "1 级台阶 (0.15m)",
-  "0.30": "2 级台阶 (0.30m)",
-  "0.45": "3 级台阶 (0.45m)",
-  "0.60": "4 级最高 (0.60m)",
-};
+const M1_PREFIX = "videos_m1/";
+let R0_PREFIX = "videos_r0/";
+const Z_LEVELS = ["0.00", "0.15", "0.30", "0.45", "0.60"];
 
 let ACTIVE_CAT = "all";
 let ACTIVE_Z = "all";
-let GLOBAL_SPEED = 1.0;
-const CONTROLLERS = [];
 let TRIALS = [];
+const CONTROLLERS = [];
 
-function fmtSigned(v, unit = "", dec = 1) {
+function fmt(v, unit = "", dec = 1) {
   if (v === null || v === undefined || Number.isNaN(v)) return "—";
   const s = Number(v).toFixed(dec);
   return (v > 0 ? "+" : "") + s + unit;
 }
+function zk(z) { return Number(z).toFixed(2); }
 
-function zKey(z) { return Number(z).toFixed(2); }
-
-function renderKPIs(trials) {
+function renderStats(trials) {
   const n = trials.length;
   const held = trials.filter(t => t.held).length;
   const strict = trials.filter(t => t.strict).length;
   const phys = trials.filter(t => t.phys_lift).length;
   const fell = trials.filter(t => t.fell).length;
-  const lowMid = trials.filter(t => t.can_z <= 0.46);
-  const lmPhys = lowMid.filter(t => t.phys_lift).length;
-  const lmHeld = lowMid.filter(t => t.held).length;
-  const fadeFalse = trials.filter(t => t.m1_stat.fade_start_frame >= 0 && t.m1_stat.max_lift_cm < 10).length;
-
-  const kpis = [
-    { label: "R0 基线 (ckpt-30000 失败集)", val: `0 / ${n} held`, color: "#94a3b8", hint: "仅 1 条物理稳提 · 1 条摔倒" },
-    { label: "M1 严格全门禁 (STRICT★)", val: `${strict} / ${n}`, color: "#10b981", hint: `共 ${held}/${n} 持罐站稳（5/6 零碰撞通过）` },
-    { label: "M1 物理稳提 (≥35 cm)", val: `${phys} / ${n}`, color: "#38bdf8", hint: "全部 0 次空夹重试一把抓起" },
-    { label: "中低台阶 (z ≤ 0.45 m)", val: `${lmPhys} / ${lowMid.length} (45%)`, color: "#22c55e", hint: `持罐站稳 ${lmHeld}/${lowMid.length} · 高台 0.60m 为 0/11` },
-    { label: "摔倒 / fade 误触发", val: `${fell} 摔 · ${fadeFalse} 误触`, color: "#67e8f9", hint: "停滞速度判据 100% 精准退场" },
-  ];
-  document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
-    <div class="kpi">
-      <div class="label">${k.label}</div>
-      <div class="val" style="color:${k.color}">${k.val}</div>
-      <div class="hint">${k.hint}</div>
-    </div>
-  `).join("");
+  const low = trials.filter(t => t.can_z <= 0.46);
+  const lowPhys = low.filter(t => t.phys_lift).length;
+  const hi = trials.filter(t => t.can_z > 0.46);
+  const hiPhys = hi.filter(t => t.phys_lift).length;
+  document.getElementById("statsBar").innerHTML = `
+    <span>R0 基线：<b>0 / ${n}</b> held</span>
+    <span>M1 救回：<b>${held} / ${n}</b> held（<b>${strict}</b> strict）</span>
+    <span>物理稳提：<b>${phys} / ${n}</b></span>
+    <span>中低台阶 z≤0.45m：<b>${lowPhys} / ${low.length}</b></span>
+    <span>高台阶 0.60m：<b>${hiPhys} / ${hi.length}</b></span>
+    <span>摔倒：<b>${fell}</b></span>
+  `;
 }
 
-function renderZCards(trials) {
-  const grid = document.getElementById("zGrid");
-  grid.innerHTML = Z_LEVELS.map(z => {
-    const zk = zKey(z);
-    const sub = trials.filter(t => zKey(t.can_z) === zk);
-    const st = sub.filter(t => t.strict).length;
-    const he = sub.filter(t => t.held && !t.strict).length;
-    const ph = sub.filter(t => t.phys_lift && !t.held).length;
-    const pStrict = (st / Math.max(sub.length, 1)) * 100;
-    const pHeld = (he / Math.max(sub.length, 1)) * 100;
-    const pPhys = (ph / Math.max(sub.length, 1)) * 100;
-    return `
-      <div class="z-card" data-zcard="${zk}">
-        <div class="z-head">
-          <b>${Z_NAMES[zk] || "z=" + zk + "m"}</b>
-          <span style="color:var(--muted)">n=${sub.length}</span>
-        </div>
-        <div class="z-bar">
-          <div style="width:${pStrict}%;background:#10b981" title="STRICT"></div>
-          <div style="width:${pHeld}%;background:#22c55e" title="HELD"></div>
-          <div style="width:${pPhys}%;background:#38bdf8" title="PHYS"></div>
-        </div>
-        <div class="z-sub">
-          <b style="color:${st+he>0?'#6ee7b7':'inherit'}">held ${st+he}/${sub.length}</b> ·
-          strict ${st} · phys <b style="color:${st+he+ph>0?'#7dd3fc':'inherit'}">${st+he+ph}/${sub.length}</b>
-        </div>
-      </div>
-    `;
-  }).join("");
-  grid.addEventListener("click", e => {
-    const c = e.target.closest(".z-card");
-    if (!c) return;
-    const zk = c.dataset.zcard;
-    ACTIVE_Z = (ACTIVE_Z === zk) ? "all" : zk;
-    syncFilterUI();
-  });
-}
-
-function matchFilters(t) {
-  const zOk = (ACTIVE_Z === "all") || (zKey(t.can_z) === ACTIVE_Z);
+function match(t) {
+  const zOk = ACTIVE_Z === "all" || zk(t.can_z) === ACTIVE_Z;
   let cOk = true;
-  if (ACTIVE_CAT === "strict") cOk = t.strict;
-  else if (ACTIVE_CAT === "held") cOk = t.held;
-  else if (ACTIVE_CAT === "phys") cOk = t.phys_lift;
-  else if (ACTIVE_CAT === "retry") cOk = t.category === "retry";
-  else if (ACTIVE_CAT === "miss") cOk = t.category === "miss";
-  else if (ACTIVE_CAT === "lowmid") cOk = t.can_z <= 0.46;
+  if (ACTIVE_CAT === "rescued") cOk = t.phys_lift;
+  else if (ACTIVE_CAT === "strict") cOk = t.strict;
+  else if (ACTIVE_CAT === "fail") cOk = !t.phys_lift;
   return zOk && cOk;
 }
 
-function syncFilterUI() {
+function syncFilters() {
   document.querySelectorAll("#catFilters button").forEach(b => b.classList.toggle("active", b.dataset.cat === ACTIVE_CAT));
   document.querySelectorAll("#zFilters button").forEach(b => b.classList.toggle("active", b.dataset.z === ACTIVE_Z));
-  document.querySelectorAll("#zGrid .z-card").forEach(c => c.classList.toggle("active", c.dataset.zcard === ACTIVE_Z));
-
   let shown = 0;
   TRIALS.forEach(t => {
-    const vis = matchFilters(t);
+    const vis = match(t);
     const el = document.getElementById("card-" + t.trial_id);
-    const chip = document.getElementById("chip-" + t.trial_id);
     if (el) el.classList.toggle("hidden", !vis);
-    if (chip) chip.classList.toggle("hidden", !vis);
     if (vis) shown++;
   });
-  document.getElementById("visibleCount").textContent = `显示 ${shown} / ${TRIALS.length} 局`;
+  document.getElementById("visibleCount").textContent = `${shown} / ${TRIALS.length}`;
   document.getElementById("emptyMsg").classList.toggle("hidden", shown > 0);
 }
 
 function renderFilters(trials) {
-  const catDefs = [
-    { id: "all", label: `全部 (${trials.length})` },
-    { id: "strict", label: `STRICT★ (${trials.filter(t => t.strict).length})` },
-    { id: "held", label: `全部 HELD✅ (${trials.filter(t => t.held).length})` },
-    { id: "phys", label: `全部物理稳提 (${trials.filter(t => t.phys_lift).length})` },
-    { id: "retry", label: `空夹重试 (${trials.filter(t => t.category === "retry").length})` },
-    { id: "miss", label: `未闭爪/停滞 (${trials.filter(t => t.category === "miss").length})` },
-    { id: "lowmid", label: `仅中低台阶 z≤0.45m (${trials.filter(t => t.can_z <= 0.46).length})` },
+  const cats = [
+    ["all", `全部 (${trials.length})`],
+    ["rescued", `救回 (${trials.filter(t => t.phys_lift).length})`],
+    ["strict", `STRICT (${trials.filter(t => t.strict).length})`],
+    ["fail", `未救回 (${trials.filter(t => !t.phys_lift).length})`],
   ];
-  const catBar = document.getElementById("catFilters");
-  catBar.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">结果：</span>` +
-    catDefs.map(d => `<button class="pill ${d.id === "all" ? "active" : ""}" data-cat="${d.id}">${d.label}</button>`).join("");
-  catBar.addEventListener("click", e => {
+  const cf = document.getElementById("catFilters");
+  cf.innerHTML = `<span class="flabel">结果</span>` +
+    cats.map(([id, lb]) => `<button class="fbtn ${id === "all" ? "active" : ""}" data-cat="${id}">${lb}</button>`).join("");
+  cf.addEventListener("click", e => {
     const b = e.target.closest("button[data-cat]");
     if (!b) return;
     ACTIVE_CAT = b.dataset.cat;
-    syncFilterUI();
+    syncFilters();
   });
 
-  const zDefs = [{ id: "all", label: "全部高度" }].concat(
-    Z_LEVELS.map(z => {
-      const zk = zKey(z);
-      const cnt = trials.filter(t => zKey(t.can_z) === zk).length;
-      return { id: zk, label: `z=${zk}m (${cnt})` };
-    })
+  const zs = [["all", "全部"]].concat(
+    Z_LEVELS.map(z => [z, `${z}m (${trials.filter(t => zk(t.can_z) === z).length})`])
   );
-  const zBar = document.getElementById("zFilters");
-  zBar.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">高度：</span>` +
-    zDefs.map(d => `<button class="pill ${d.id === "all" ? "active" : ""}" data-z="${d.id}">${d.label}</button>`).join("");
-  zBar.addEventListener("click", e => {
+  const zf = document.getElementById("zFilters");
+  zf.innerHTML = `<span class="flabel">台阶</span>` +
+    zs.map(([id, lb]) => `<button class="fbtn ${id === "all" ? "active" : ""}" data-z="${id}">${lb}</button>`).join("");
+  zf.addEventListener("click", e => {
     const b = e.target.closest("button[data-z]");
     if (!b) return;
     ACTIVE_Z = b.dataset.z;
-    syncFilterUI();
+    syncFilters();
   });
 }
 
-function renderJumpBar(trials) {
-  document.getElementById("jumpBar").innerHTML = trials.map(t => {
-    const cm = CAT_META[t.category] || CAT_META.miss;
-    const st = t.m1_stat;
-    const extra = t.phys_lift ? `${fmtSigned(st.end_lift_cm, "cm", 0)}`
-                : (st.retries > 0 ? `r=${st.retries}` : `d=${st.min_d_m28_cm}cm`);
-    return `<a class="jump-chip" id="chip-${t.trial_id}" href="#card-${t.trial_id}">
-      <span class="dot" style="background:${cm.color}"></span>
-      <b>${t.trial_id}</b>
-      <span style="color:var(--muted)">z${zKey(t.can_z)}·${extra}</span>
-    </a>`;
-  }).join("");
-}
-
-function drawTelemetryCanvas(canvas, trial, currentTime) {
-  const dpr = window.devicePixelRatio || 1;
+function drawChart(canvas, t, curT) {
   const rect = canvas.getBoundingClientRect();
-  if (rect.width < 10) return;
-  const W = Math.max(300, Math.floor(rect.width));
-  const H = Math.max(168, Math.floor(rect.height));
+  if (rect.width < 20) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.floor(rect.width), H = Math.floor(rect.height);
   if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    canvas.width = W * dpr; canvas.height = H * dpr;
   }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
 
-  const c = trial.m1_curves;
-  const st = trial.m1_stat;
+  const c = t.m1_curves, st = t.m1_stat;
   const dur = Math.max(st.duration_s || 1, 0.1);
-  const padL = 42, padR = 12, padT = 10, padB = 18;
-  const plotW = W - padL - padR;
-  const topH = Math.floor((H - padT - padB - 12) * 0.48);
-  const botTop = padT + topH + 12;
-  const botH = (H - padT - padB - 12) - topH;
+  const padL = 38, padR = 10, padT = 8, padB = 18;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xOf = x => padL + Math.max(0, Math.min(1, x / dur)) * pw;
+  const yLift = v => padT + ph - ((Math.max(-15, Math.min(80, v)) + 15) / 95) * ph;
+  const y01 = v => padT + ph - Math.max(0, Math.min(1, v)) * ph;
 
-  const xOf = t => padL + Math.max(0, Math.min(1, t / dur)) * plotW;
-
-  ctx.fillStyle = "#0e1720";
-  ctx.fillRect(padL, padT, plotW, topH);
-  ctx.fillRect(padL, botTop, plotW, botH);
-  ctx.strokeStyle = "#1c2b38";
+  // Baseline 0cm
+  ctx.strokeStyle = "#e5e7eb";
   ctx.lineWidth = 1;
-  ctx.strokeRect(padL, padT, plotW, topH);
-  ctx.strokeRect(padL, botTop, plotW, botH);
-
-  const yLift = v => padT + topH - ((Math.max(-20, Math.min(85, v)) + 20) / 105) * topH;
-  const yPel = v => padT + topH - ((Math.max(0.2, Math.min(1.25, v)) - 0.2) / 1.05) * topH;
-
-  ctx.strokeStyle = "rgba(148,163,184,0.22)";
-  ctx.setLineDash([3, 3]);
   ctx.beginPath();
-  ctx.moveTo(padL, yLift(0)); ctx.lineTo(padL + plotW, yLift(0));
-  ctx.moveTo(padL, yLift(50)); ctx.lineTo(padL + plotW, yLift(50));
+  ctx.moveTo(padL, yLift(0)); ctx.lineTo(padL + pw, yLift(0));
   ctx.stroke();
-  ctx.setLineDash([]);
 
-  ctx.fillStyle = "#7c93a6";
+  ctx.fillStyle = "#9ca3af";
   ctx.font = "10px ui-monospace, monospace";
   ctx.textAlign = "right";
-  ctx.fillText("+50cm", padL - 4, yLift(50) + 3);
+  ctx.fillText("+60", padL - 4, yLift(60) + 3);
   ctx.fillText("0cm", padL - 4, yLift(0) + 3);
 
-  function strokeLine(ts, ys, yFn, color, width = 1.6, dash = []) {
-    if (!ts || !ys || !ts.length) return;
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.setLineDash(dash);
+  function line(ts, ys, yFn, color, lw = 1.4, dash = []) {
+    if (!ts || !ys) return;
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
     ctx.beginPath();
-    let started = false;
+    let on = false;
     for (let i = 0; i < ts.length && i < ys.length; i++) {
-      const yv = ys[i];
-      if (yv === null || yv === undefined) { started = false; continue; }
-      const x = xOf(ts[i]);
-      const y = yFn(yv);
-      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      if (ys[i] === null || ys[i] === undefined) { on = false; continue; }
+      const x = xOf(ts[i]), y = yFn(ys[i]);
+      if (!on) { ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y);
     }
-    ctx.stroke();
-    ctx.restore();
+    ctx.stroke(); ctx.restore();
   }
 
-  strokeLine(c.t, c.pel_z, yPel, "rgba(34,197,94,0.68)", 1.3);
-  strokeLine(c.t, c.lift_cm, yLift, "#38bdf8", 2.0);
+  line(c.t, c.w, y01, "#9ca3af", 1.2, [3, 3]);
+  line(c.t, c.cmd, y01, "#16a34a", 1.2);
+  line(c.t, c.lift_cm, yLift, "#2563eb", 1.8);
 
-  const y01 = v => botTop + botH - Math.max(0, Math.min(1, v)) * botH;
-  const yDist = v => y01(Math.min(30, Math.max(0, v)) / 30);
-  const yOff = v => y01(Math.min(0.55, Math.max(0, v)) / 0.55);
-
-  ctx.fillStyle = "#7c93a6";
-  ctx.fillText("1.0", padL - 4, y01(1) + 9);
-  ctx.fillText("0.5", padL - 4, y01(0.5) + 3);
-  ctx.fillText("0", padL - 4, y01(0) - 1);
-
-  if (c.t && c.w && c.w.length) {
-    ctx.save();
-    ctx.fillStyle = "rgba(167,139,250,0.20)";
-    ctx.beginPath();
-    ctx.moveTo(xOf(c.t[0]), y01(0));
-    for (let i = 0; i < c.t.length; i++) ctx.lineTo(xOf(c.t[i]), y01(c.w[i] || 0));
-    ctx.lineTo(xOf(c.t[c.t.length - 1]), y01(0));
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-    strokeLine(c.t, c.w, y01, "#a78bfa", 1.4);
-  }
-  strokeLine(c.t, c.d_m28_cm, yDist, "#f59e0b", 1.4);
-  strokeLine(c.t, c.max_off, yOff, "#ef4444", 1.6);
-  strokeLine(c.t, c.cmd, y01, "#22c55e", 1.5);
-
-  // Fade vertical marker!
   if (st.fade_start_frame >= 0) {
-    const ft = st.fade_start_frame * 0.02;
-    const fx = xOf(ft);
+    const fx = xOf(st.fade_start_frame * 0.02);
     ctx.save();
-    ctx.strokeStyle = "#22d3ee";
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.moveTo(fx, padT);
-    ctx.lineTo(fx, botTop + botH);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#22d3ee";
-    ctx.textAlign = fx > W - 85 ? "right" : "left";
-    ctx.font = "bold 10px ui-monospace, monospace";
-    ctx.fillText(`fade@f${st.fade_start_frame}`, fx > W - 85 ? fx - 4 : fx + 4, padT + 11);
+    ctx.strokeStyle = "#0891b2"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(fx, padT); ctx.lineTo(fx, padT + ph); ctx.stroke();
+    ctx.fillStyle = "#0891b2"; ctx.textAlign = fx > W - 75 ? "right" : "left";
+    ctx.fillText(`fade f${st.fade_start_frame}`, fx > W - 75 ? fx - 4 : fx + 4, padT + 10);
     ctx.restore();
   }
 
-  ctx.fillStyle = "#7c93a6";
-  ctx.textAlign = "center";
-  ctx.font = "10px ui-monospace, monospace";
-  for (let i = 0; i <= 6; i++) {
-    const tt = (dur * i) / 6;
+  ctx.fillStyle = "#9ca3af"; ctx.textAlign = "center";
+  for (let i = 0; i <= 5; i++) {
+    const tt = dur * i / 5;
     ctx.fillText(tt.toFixed(1) + "s", xOf(tt), H - 4);
   }
 
-  if (Number.isFinite(currentTime)) {
-    const px = xOf(currentTime);
-    ctx.save();
-    ctx.strokeStyle = "#f43f5e";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(px, padT);
-    ctx.lineTo(px, botTop + botH);
-    ctx.stroke();
-    ctx.fillStyle = "#f43f5e";
-    ctx.beginPath();
-    ctx.arc(px, padT, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  if (Number.isFinite(curT)) {
+    const px = xOf(curT);
+    ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
   }
-}
-
-function sampleAtTime(curves, t) {
-  const ts = curves.t;
-  if (!ts || !ts.length) return null;
-  let lo = 0, hi = ts.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (ts[mid] < t) lo = mid + 1; else hi = mid;
-  }
-  return lo;
-}
-
-function buildSummaryNote(t) {
-  const st = t.m1_stat;
-  const r0 = t.r0;
-  const r0Str = `R0（ckpt-30000）失败：${r0.cat_label}（min_d=${r0.min_d_cm}cm${r0.d_at_first_close_cm ? "，闭爪@" + r0.d_at_first_close_cm + "cm" : ""}，末端 ${fmtSigned(r0.end_lift_cm, "cm")}）`;
-  if (t.strict) {
-    return `${r0Str} → <b>M1 零重试一把抓稳</b>，f${st.fade_start_frame} 停滞触发 fade 退场（末端 w=${st.end_w}），抬升 ${fmtSigned(st.end_lift_cm, "cm")} 且全门禁零碰撞严格通过！`;
-  }
-  if (t.held) {
-    return `${r0Str} → <b>M1 救回持罐站稳</b>（f${st.fade_start_frame} 平稳退场，抬升 ${fmtSigned(st.end_lift_cm, "cm")}；门禁提示：${(t.gates || []).join(", ") || "无"}）。`;
-  }
-  if (t.phys_lift) {
-    return `${r0Str} → <b>M1 物理稳提救回</b>（0 重试，f${st.fade_start_frame} 退场，峰值 ${fmtSigned(st.max_lift_cm, "cm")} / 末端 ${fmtSigned(st.end_lift_cm, "cm")}，仅未完全满足站直/高度口径）。`;
-  }
-  if (st.retries > 0) {
-    return `${r0Str} → M1 逼近至 min_d_m28=${st.min_d_m28_cm}cm，但发生 <b>${st.retries} 次空夹重试</b> 未能抓起（末端 ${fmtSigned(st.end_lift_cm, "cm")}）。`;
-  }
-  return `${r0Str} → M1 未触发闭爪（ret=0，min_d_m28=${st.min_d_m28_cm}cm，active=${st.active_steps} 帧），${t.can_z >= 0.59 ? "高台阶 0.60m 姿态偏离 m28 训练分布" : "手部未进入闭爪判定区"}。`;
 }
 
 function buildCards(trials) {
-  const container = document.getElementById("cards");
-  container.innerHTML = "";
+  const root = document.getElementById("cards");
+  root.innerHTML = "";
   CONTROLLERS.length = 0;
 
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => {
       if (!en.isIntersecting) return;
-      const card = en.target;
-      card.querySelectorAll("video[data-src]").forEach(v => {
+      en.target.querySelectorAll("video[data-src]").forEach(v => {
         if (!v.getAttribute("src")) {
           v.src = v.dataset.src;
           v.preload = "metadata";
         }
       });
-      const ctrl = card._ctrl;
-      if (ctrl) ctrl.redraw();
     });
-  }, { rootMargin: "700px 0px" });
+  }, { rootMargin: "500px 0px" });
 
   trials.forEach(t => {
-    const cm = CAT_META[t.category] || CAT_META.miss;
-    const st = t.m1_stat;
-    const r0 = t.r0;
+    const st = t.m1_stat, r0 = t.r0;
+    let tagCls = "t-no", tagTxt = st.retries > 0 ? `未救回 · 重试 ${st.retries}` : "未救回";
+    if (t.strict) { tagCls = "t-ok"; tagTxt = "STRICT 通过"; }
+    else if (t.held) { tagCls = "t-ok"; tagTxt = "HELD 站稳"; }
+    else if (t.phys_lift) { tagCls = "t-mid"; tagTxt = "物理稳提"; }
 
-    const fadeBadge = st.fade_start_frame >= 0
-      ? `<span class="badge b-cyan">fade@f${st.fade_start_frame} → w=${st.end_w}</span>`
-      : "";
+    const summaryBits = [
+      `z=${zk(t.can_z)}m`,
+      `M1 抬升 ${fmt(st.end_lift_cm, "cm")}`,
+      st.fade_start_frame >= 0 ? `fade@f${st.fade_start_frame}` : `min_d ${st.min_d_m28_cm}cm`,
+      `R0 ${r0.cat_label} (${fmt(r0.end_lift_cm, "cm")})`,
+    ];
 
-    const card = document.createElement("article");
-    card.className = `card cat-${t.category}`;
+    const card = document.createElement("section");
+    card.className = "card";
     card.id = "card-" + t.trial_id;
     card.innerHTML = `
       <div class="card-head">
-        <div class="card-title">
+        <div class="title-left">
           <span class="tid">${t.trial_id}</span>
-          <span class="badge b-muted">格位 k${String(t.cell).padStart(2, "0")} · z=${zKey(t.can_z)}m</span>
-          <span class="badge ${cm.badgeClass}">M1: ${cm.label}</span>
-          ${fadeBadge}
-          <span class="badge b-muted">R0: ${r0.cat_label}</span>
+          <span class="tag ${tagCls}">${tagTxt}</span>
         </div>
-        <div style="font-size:12px;color:var(--muted);">
-          时长 <b>${st.duration_s.toFixed(2)}s</b> (${st.n_frames} 帧) · Batch ${t.batch}
+        <div class="meta">${summaryBits.join(" · ")}</div>
+      </div>
+
+      <div class="ctrls">
+        <button class="cbtn play js-play">▶ 同步播放</button>
+        <button class="cbtn js-reset">重播</button>
+        <button class="cbtn js-slow">0.5×</button>
+        <button class="cbtn js-norm">1×</button>
+        <span class="time js-time">0.00 / ${st.duration_s.toFixed(1)}s</span>
+      </div>
+
+      <div class="vgrid">
+        <div class="vcol">
+          <div class="vcap"><b>M1（残差 + 退场）</b><span style="color:var(--muted)">end ${fmt(st.end_lift_cm, "cm")}</span></div>
+          <video class="js-vA" controls preload="none" playsinline muted data-src="${M1_PREFIX}${t.trial_id}.mp4"></video>
+        </div>
+        <div class="vcol">
+          <div class="vcap"><b>R0（原基线）</b><span style="color:var(--muted)">end ${fmt(r0.end_lift_cm, "cm")}</span></div>
+          <video class="js-vR0" controls preload="none" playsinline muted data-src="${R0_PREFIX}${t.trial_id}.mp4"></video>
         </div>
       </div>
 
-      <div class="note">${buildSummaryNote(t)}</div>
-
-      <div class="sync-bar">
-        <div class="sync-btns">
-          <button class="btn primary js-play">▶ 同步播放</button>
-          <button class="btn js-reset">↺ 回 0s</button>
-          <button class="btn js-slow">0.5×</button>
-          <button class="btn js-norm">1×</button>
-          <button class="btn js-firstw" ${st.first_w_frame >= 0 ? "" : "disabled"}>跳至 m28 启动</button>
-          <button class="btn fadebtn js-fade" ${st.fade_start_frame >= 0 ? "" : "disabled"}>跳至 fade 退场</button>
+      <details class="curve js-det">
+        <summary>展开时序曲线（抬升高度 / 残差权重 w / 闭爪指令）</summary>
+        <div class="legend">
+          <span style="color:#2563eb">— 罐抬升 (cm)</span>
+          <span style="color:#6b7280">-- 权重 w</span>
+          <span style="color:#16a34a">— 闭爪 cmd</span>
+          <span style="color:#0891b2">-- fade 退场</span>
+          <span>（点击曲线跳转双视频）</span>
         </div>
-        <div class="live-readout js-readout">
-          <span>t=<b>0.00s</b></span>
-          <span>w=<b>0.00</b></span>
-          <span>d_m28=<b>—</b></span>
-          <span>lift=<b>0.0cm</b></span>
-          <span>max|off|=<b>0.00</b></span>
-          <span>cmd=<b>0</b></span>
-          <span>pel_z=<b>—</b></span>
-        </div>
-      </div>
-
-      <div class="video-grid">
-        <div class="vbox">
-          <div class="vhead">
-            <span><b style="color:#6ee7b7">M1（ckpt-30000 + m28 r=0.05 + 停滞 fade）</b></span>
-            <span style="color:var(--muted);font-size:11.5px;">max ${fmtSigned(st.max_lift_cm,"cm")} · end ${fmtSigned(st.end_lift_cm,"cm")} · ret=${st.retries ?? 0}</span>
-          </div>
-          <video class="js-vA" controls preload="none" playsinline muted data-src="${ARMA_VIDEO_PREFIX}${t.trial_id}.mp4"></video>
-          <div class="cam-labels"><span>右腕相机 (right_hand)</span><span>主动云台头视 (active_head)</span><span>胸视 (chest)</span></div>
-        </div>
-        <div class="vbox">
-          <div class="vhead">
-            <span><b style="color:#cbd5e1">R0 基线（原 ckpt-30000，无残差）</b></span>
-            <span style="color:var(--muted);font-size:11.5px;">min_d ${r0.min_d_cm}cm · cl@${r0.d_at_first_close_cm ?? "—"}cm · end ${fmtSigned(r0.end_lift_cm,"cm")}</span>
-          </div>
-          <video class="js-vR0" controls preload="none" playsinline muted data-src="${R0_VIDEO_PREFIX}${t.trial_id}.mp4"></video>
-          <div class="cam-labels"><span>右腕相机 (right_hand)</span><span>主动云台头视 (active_head)</span><span>胸视 (chest)</span></div>
-        </div>
-      </div>
-
-      <div class="chart-box">
-        <div class="chart-legend">
-          <div class="leg-items">
-            <span class="leg"><span class="sw" style="background:#38bdf8"></span>M1 罐抬升 (cm)</span>
-            <span class="leg"><span class="sw" style="background:#22c55e;opacity:.7"></span>骨盆 pel_z</span>
-            <span style="color:#334155">|</span>
-            <span class="leg"><span class="sw" style="background:#a78bfa"></span>残差权重 w</span>
-            <span class="leg"><span class="sw" style="background:#f59e0b"></span>d_m28 (0..30cm)</span>
-            <span class="leg"><span class="sw" style="background:#ef4444"></span>max|off| (0..0.55rad)</span>
-            <span class="leg"><span class="sw" style="background:#22c55e"></span>闭爪 cmd</span>
-            <span class="leg"><span class="sw" style="background:#22d3ee"></span>fade 退场时刻</span>
-          </div>
-          <span>点击 / 拖动曲线可同步定位双视频</span>
-        </div>
-        <canvas class="telemetry js-canvas"></canvas>
-      </div>
-
-      <div class="metrics-strip">
-        <div class="mcell"><div class="k">M1 峰值 / 末端抬升</div><div class="v" style="color:${t.phys_lift?'#6ee7b7':'inherit'}">${fmtSigned(st.max_lift_cm,"cm")} / ${fmtSigned(st.end_lift_cm,"cm")}</div></div>
-        <div class="mcell"><div class="k">R0 末端抬升 / 闭爪距</div><div class="v">${fmtSigned(r0.end_lift_cm,"cm")} / ${r0.d_at_first_close_cm ?? "—"}cm</div></div>
-        <div class="mcell"><div class="k">m28 启动 / fade 退场</div><div class="v">${st.first_w_frame >= 0 ? "f"+st.first_w_frame : "—"} / ${st.fade_start_frame >= 0 ? "f"+st.fade_start_frame : "—"}</div></div>
-        <div class="mcell"><div class="k">最小 hand_can / d_m28</div><div class="v">${st.min_hand_can_cm} / ${st.min_d_m28_cm} cm</div></div>
-        <div class="mcell"><div class="k">右臂峰值偏置 / 末端 w</div><div class="v">${st.peak_off_rad} rad / ${st.end_w}</div></div>
-        <div class="mcell"><div class="k">空夹重试次数</div><div class="v" style="color:${(st.retries||0)>0?'#fcd34d':'#86efac'}">${st.retries ?? 0}</div></div>
-        <div class="mcell"><div class="k">最低骨盆 pel_z</div><div class="v">${st.min_pel_z.toFixed(3)} m</div></div>
-      </div>
+        <canvas class="telemetry js-cv"></canvas>
+      </details>
     `;
-    container.appendChild(card);
+    root.appendChild(card);
 
     const vA = card.querySelector(".js-vA");
     const vR0 = card.querySelector(".js-vR0");
-    const canvas = card.querySelector(".js-canvas");
     const playBtn = card.querySelector(".js-play");
-    const resetBtn = card.querySelector(".js-reset");
-    const slowBtn = card.querySelector(".js-slow");
-    const normBtn = card.querySelector(".js-norm");
-    const firstWBtn = card.querySelector(".js-firstw");
-    const fadeBtn = card.querySelector(".js-fade");
-    const readout = card.querySelector(".js-readout");
+    const timeEl = card.querySelector(".js-time");
+    const det = card.querySelector(".js-det");
+    const cv = card.querySelector(".js-cv");
     let rafId = null;
 
-    function ensureSrc() {
+    function loadSrc() {
       [vA, vR0].forEach(v => {
         if (!v.getAttribute("src") && v.dataset.src) {
-          v.src = v.dataset.src;
-          v.preload = "auto";
+          v.src = v.dataset.src; v.preload = "auto";
         }
       });
     }
-
-    function updateReadout(curT) {
-      const idx = sampleAtTime(t.m1_curves, curT);
-      if (idx === null) return;
-      const c = t.m1_curves;
-      readout.innerHTML = `
-        <span>t=<b>${curT.toFixed(2)}s</b></span>
-        <span>w=<b style="color:#c4b5fd">${(c.w ? c.w[idx] : 0).toFixed(2)}</b></span>
-        <span>d_m28=<b style="color:#fcd34d">${c.d_m28_cm && c.d_m28_cm[idx] !== null ? c.d_m28_cm[idx].toFixed(1)+"cm" : "—"}</b></span>
-        <span>lift=<b style="color:#7dd3fc">${fmtSigned(c.lift_cm ? c.lift_cm[idx] : 0, "cm")}</b></span>
-        <span>max|off|=<b style="color:#fca5a5">${(c.max_off ? c.max_off[idx] : 0).toFixed(2)}</b></span>
-        <span>cmd=<b style="color:#86efac">${(c.cmd ? c.cmd[idx] : 0).toFixed(2)}</b></span>
-        <span>pel_z=<b>${(c.pel_z ? c.pel_z[idx] : 0).toFixed(2)}m</b></span>
-      `;
-    }
-
     function redraw() {
-      const curT = vA.currentTime || 0;
-      drawTelemetryCanvas(canvas, t, curT);
-      updateReadout(curT);
+      const ct = vA.currentTime || 0;
+      timeEl.textContent = `${ct.toFixed(2)} / ${st.duration_s.toFixed(1)}s`;
+      if (det.open) drawChart(cv, t, ct);
     }
-
     function tick() {
       redraw();
-      if (!vA.paused && !vA.ended) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = null;
-        playBtn.textContent = "▶ 同步播放";
-      }
+      if (!vA.paused && !vA.ended) rafId = requestAnimationFrame(tick);
+      else { rafId = null; playBtn.textContent = "▶ 同步播放"; }
     }
-
     function seekBoth(targetT) {
-      ensureSrc();
-      const applySeek = (v, fallbackDur) => {
-        const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : fallbackDur;
-        const cl = Math.max(0, Math.min(dur, targetT));
-        if (v.readyState >= 1) {
-          v.currentTime = cl;
-        } else {
-          v.addEventListener("loadedmetadata", () => {
-            const d2 = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : fallbackDur;
-            v.currentTime = Math.max(0, Math.min(d2, targetT));
-          }, { once: true });
-        }
-      };
-      applySeek(vA, st.duration_s);
-      applySeek(vR0, st.duration_s);
-      drawTelemetryCanvas(canvas, t, targetT);
-      updateReadout(targetT);
+      loadSrc();
+      [vA, vR0].forEach(v => {
+        const go = () => {
+          const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : st.duration_s;
+          v.currentTime = Math.max(0, Math.min(d, targetT));
+        };
+        if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true });
+      });
+      timeEl.textContent = `${targetT.toFixed(2)} / ${st.duration_s.toFixed(1)}s`;
+      if (det.open) drawChart(cv, t, targetT);
     }
 
     playBtn.addEventListener("click", () => {
-      ensureSrc();
+      loadSrc();
       if (vA.paused) {
         if (vA.ended) seekBoth(0);
-        vA.playbackRate = GLOBAL_SPEED;
-        vR0.playbackRate = GLOBAL_SPEED;
         if (Number.isFinite(vR0.duration) && vR0.duration > 0) {
           vR0.currentTime = Math.min(vA.currentTime, Math.max(0, vR0.duration - 0.02));
         }
-        vA.play().catch(() => {});
-        vR0.play().catch(() => {});
-        playBtn.textContent = "⏸ 同步暂停";
+        vA.play().catch(() => {}); vR0.play().catch(() => {});
+        playBtn.textContent = "暂停";
         if (!rafId) rafId = requestAnimationFrame(tick);
       } else {
         vA.pause(); vR0.pause();
         playBtn.textContent = "▶ 同步播放";
       }
     });
+    card.querySelector(".js-reset").addEventListener("click", () => { vA.pause(); vR0.pause(); seekBoth(0); playBtn.textContent = "▶ 同步播放"; });
+    card.querySelector(".js-slow").addEventListener("click", () => { vA.playbackRate = 0.5; vR0.playbackRate = 0.5; });
+    card.querySelector(".js-norm").addEventListener("click", () => { vA.playbackRate = 1.0; vR0.playbackRate = 1.0; });
 
-    resetBtn.addEventListener("click", () => { vA.pause(); vR0.pause(); seekBoth(0); playBtn.textContent = "▶ 同步播放"; });
-    slowBtn.addEventListener("click", () => { vA.playbackRate = 0.5; vR0.playbackRate = 0.5; });
-    normBtn.addEventListener("click", () => { vA.playbackRate = 1.0; vR0.playbackRate = 1.0; });
-    firstWBtn.addEventListener("click", () => {
-      if (st.first_w_frame >= 0) seekBoth(Math.max(0, st.first_w_frame * 0.02 - 0.35));
-    });
-    fadeBtn.addEventListener("click", () => {
-      if (st.fade_start_frame >= 0) seekBoth(Math.max(0, st.fade_start_frame * 0.02 - 0.5));
-    });
-
-    vA.addEventListener("play", () => { playBtn.textContent = "⏸ 同步暂停"; if (!rafId) rafId = requestAnimationFrame(tick); });
+    vA.addEventListener("play", () => { playBtn.textContent = "暂停"; if (!rafId) rafId = requestAnimationFrame(tick); });
     vA.addEventListener("pause", () => { playBtn.textContent = "▶ 同步播放"; redraw(); });
     vA.addEventListener("timeupdate", redraw);
     vA.addEventListener("seeked", () => {
@@ -832,54 +462,41 @@ function buildCards(trials) {
       }
       redraw();
     });
+    det.addEventListener("toggle", () => { if (det.open) requestAnimationFrame(redraw); });
 
-    let dragging = false;
-    function scrubFromEvent(e) {
-      const rect = canvas.getBoundingClientRect();
-      const padL = 42, padR = 12;
-      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / (rect.width - padL - padR)));
+    cv.addEventListener("click", e => {
+      const r = cv.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - r.left - 38) / (r.width - 48)));
       seekBoth(frac * st.duration_s);
-    }
-    canvas.addEventListener("mousedown", e => { dragging = true; scrubFromEvent(e); });
-    window.addEventListener("mousemove", e => { if (dragging) scrubFromEvent(e); });
-    window.addEventListener("mouseup", () => { dragging = false; });
+    });
 
-    const ctrl = {
+    CONTROLLERS.push({
       redraw,
-      setSpeed: sp => { vA.playbackRate = sp; vR0.playbackRate = sp; },
       pause: () => { vA.pause(); vR0.pause(); playBtn.textContent = "▶ 同步播放"; },
-    };
-    card._ctrl = ctrl;
-    CONTROLLERS.push(ctrl);
+    });
     io.observe(card);
   });
 }
 
-document.querySelectorAll("button[data-speed]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    GLOBAL_SPEED = parseFloat(btn.dataset.speed);
-    document.querySelectorAll("button[data-speed]").forEach(b => b.classList.toggle("active", b === btn));
-    CONTROLLERS.forEach(c => c.setSpeed(GLOBAL_SPEED));
-  });
-});
 document.getElementById("pauseAllBtn").addEventListener("click", () => CONTROLLERS.forEach(c => c.pause()));
 window.addEventListener("resize", () => CONTROLLERS.forEach(c => c.redraw()));
 
 fetch("data.json")
   .then(r => r.json())
   .then(data => {
-    if (data.r0_video_prefix) R0_VIDEO_PREFIX = data.r0_video_prefix;
+    if (data.r0_video_prefix) R0_PREFIX = data.r0_video_prefix;
     TRIALS = data.trials;
-    renderKPIs(TRIALS);
-    renderZCards(TRIALS);
+    renderStats(TRIALS);
     renderFilters(TRIALS);
-    renderJumpBar(TRIALS);
     buildCards(TRIALS);
-    syncFilterUI();
-    requestAnimationFrame(() => CONTROLLERS.slice(0, 5).forEach(c => c.redraw()));
+    syncFilters();
+    if (location.hash) {
+      const el = document.querySelector(location.hash);
+      if (el) el.scrollIntoView();
+    }
   })
   .catch(err => {
-    document.getElementById("cards").innerHTML = `<div class="card">加载 data.json 失败：${err}</div>`;
+    document.getElementById("cards").innerHTML = `<div class="empty">加载失败：${err}</div>`;
   });
 </script>
 </body>
